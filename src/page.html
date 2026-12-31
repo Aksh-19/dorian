@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10130f">
+<title>Dorian · Desktop edition</title>
+<meta name="description" content="A portrait clock governed by the Schrödinger equation. Wind through a day, take a measurement, or leave the portrait to return at midnight.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23161913' rx='7'/%3E%3Ctext x='9' y='36' font-size='36' font-family='serif' fill='%23e5c589'%3ED%3C/text%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="i-picture" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 4 3 5-6 4 4"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-7-2-10-1v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M1.5 12Q12 -2.5 22.5 12Q12 26.5 1.5 12z"/><circle cx="12" cy="12" r="3.4"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3.5 11a8.6 8.6 0 1 1 .9 5M3.5 4.5V11H10"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.8Q6 3 7.5 4L20 11Q21.6 12 20 13L7.5 20Q6 21 6 19Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m0 4v4l3 1m2-7 2-2"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 15.5A9.5 9.5 0 0 1 8.4 3a9.5 9.5 0 1 0 12.4 12.5Z"/><path d="M17 2v5m-2.5-2.5h5M20 9v3m-1.5-1.5h3" stroke-width="1.2"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.3 2.3m11.4 11.4L20 20M4 20l2.3-2.3M17.7 6.3L20 4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+</defs>
+</svg>
+<header>
+  <nav aria-label="Gallery">
+    <div class="hasMenu"><button id="portraitBtn" aria-expanded="false" aria-controls="portraits"><svg><use href="#i-picture"/></svg>Portrait<svg class="chev"><use href="#i-chevron"/></svg></button>
+      <div id="portraits" class="menu" hidden>
+        <button id="choose">Use your own image</button>
+        <button id="original" hidden>Return to Dorian</button>
+        <button id="saveImage">Save current image</button>
+      </div>
+    </div>
+    <button id="info"><svg><use href="#i-book"/></svg>About</button>
+    <span class="vert"></span>
+    <button class="icon" id="expand" aria-label="Full-screen portrait" title="Full-screen portrait (F)"><svg><use href="#i-expand"/></svg></button>
+  </nav>
+</header>
+<main>
+  <section id="panel" aria-label="Playback controls">
+    <div class="title">
+      <svg class="flourish" aria-hidden="true" viewBox="0 0 174 36">
+        <g id="leaf" fill="none" stroke="currentColor" stroke-width="1.1">
+          <path d="M86 28C72 2 48 6 55 18C61 27 75 12 56 13M86 27C66 7 58 40 36 18C27 10 21 20 2 16M47 24C34 16 38 10 30 12M86 27Q80 21 73 29Q67 35 63 29"/>
+          <path fill="currentColor" stroke="none" d="M86 28Q83 17 69 9Q65 7 67 4Q80 6 86 28M48 23Q47 11 39 12Q41 20 48 23M43 23Q35 17 28 23Q36 25 43 23M8 17L4 15L1 17L4 19Z"/>
+        </g>
+        <use href="#leaf" transform="translate(174 0) scale(-1 1)"/>
+        <path fill="currentColor" d="M87 0Q79 9 87 24Q95 9 87 0M87 26l3 4-3 5-3-5Z"/>
+      </svg>
+      <h1>Dorian</h1>
+      <p class="subtitle">A quantum portrait</p>
+    </div>
+    <div class="clock">
+      <svg class="day"><use href="#i-moon"/></svg>
+      <time id="clock" datetime="00:00:00"><span id="hm">00:00</span><span id="ss">:00</span></time>
+    </div>
+    <div class="scale">
+      <div class="rule"></div><div id="ticks"></div>
+      <div id="needle"></div>
+      <input id="time" type="range" aria-label="Time in the portrait" min="0" max="86400" value="0" step="1">
+      <div id="hours">
+        <button data-hour="0">00:00</button><button data-hour="6">06:00</button><button data-hour="12">12:00</button><button data-hour="18">18:00</button><button data-hour="24">24:00</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="play" class="gold" title="Play or pause (Space)"><svg><use href="#i-play"/></svg><span>Play</span></button>
+      <button id="observe" title="Take a simulated position measurement"><svg><use href="#i-eye"/></svg><span>Observe</span></button>
+      <button id="reset" class="icon" aria-label="Reset to midnight" title="Reset to midnight (R)"><svg><use href="#i-reset"/></svg></button>
+    </div>
+    <div class="speedLine">
+      <div class="hasMenu">
+        <button id="speedBtn" aria-expanded="false" aria-controls="speeds"><svg><use href="#i-watch"/></svg><span>1 min per day</span><svg class="chev"><use href="#i-chevron"/></svg></button>
+        <div id="speeds" class="menu" hidden>
+          <button data-speed="60" aria-pressed="true">1 min per day</button>
+          <button data-speed="300" aria-pressed="false">5 min per day</button>
+          <button data-speed="3600" aria-pressed="false">1 hour per day</button>
+          <button data-speed="0" aria-pressed="false">Local clock</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <figure>
+    <div id="frame"><div id="inset">
+      <canvas id="plate" width="511" height="511" role="img" aria-label="The portrait evolves inside an infinite square well"></canvas>
+      <div id="glass"></div>
+    </div></div>
+    <figcaption id="phase">Midnight</figcaption>
+  </figure>
+</main>
+<button id="exit" class="icon" aria-label="Exit gallery" title="Exit gallery (Esc)"><svg><use href="#i-x"/></svg></button>
+<div id="notice" role="status" hidden></div>
+<dialog id="notes" aria-labelledby="aboutTitle">
+  <button class="icon close" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <div class="eyebrow">Dorian</div><h2 id="aboutTitle">A portrait kept by time</h2>
+  <p>The face fades into silver as the day passes. At noon it returns upside down. At midnight every wave falls back into step.</p>
+  <p>Choose a time to visit it.</p>
+  <div id="studies"></div>
+  <h3>What you see</h3>
+  <p>The portrait supplies the starting amplitude of one simulated particle confined to a square. Light areas show where you’re more likely to find it. You can watch without disturbing it.</p>
+  <p><b>Observe</b> measures an approximate position. The portrait gathers around the result, and the altered state now repeats on its own 24-hour cycle. <b>Undo</b> restores the undisturbed experiment.</p>
+  <details><summary>Inside the simulation</summary>
+  <p>Each pair of standing waves with indices <i>m, n</i> gains the phase</p>
+  <div class="equation">exp[−2πi (m² + n²) t / T]</div>
+  <p>One mathematical revival, <i>T</i>, is mapped to a day. We solve the square well on a 511 × 511 grid. Pixel brightness sets the initial amplitude, with zero initial phase. Silver tones show the square root of probability density, with bright highlights compressed.</p>
+  <p>At six and eighteen hours, four reflected waves overlap. Their amplitudes can reinforce or cancel one another. At twelve hours the density rotates halfway around.</p>
+  <p>The short tours ease through the clearest moments. The hour tour runs evenly. <b>Local clock</b> follows the time on your device. Dragging the dial pauses the clock.</p>
+  <p>A measurement samples position with Gaussian uncertainty, 8% of the frame width per axis. The localized state is normalized and evolved in the same well. Scrubbing to an earlier hour explores the periodic continuation of that new state. Undo recalls the original simulation.</p>
+  </details>
+  <details><summary>Using your own portrait</summary><p>Choose <b>Portrait</b> and pick a photo. The experiment crops it to a square and converts it to monochrome in this browser. A bright subject against a dark background gives the most distinct reflections. Your photo stays on this device.</p></details>
+  <details><summary>Using Dorian as a desktop clock</summary><p>Press <b>C</b> to follow your local time, then <b>F</b> to show only the portrait. Press <b>Esc</b> to bring back the controls. <b>R</b> returns to the undisturbed portrait at midnight.</p><p>The clock follows your computer while this file is open. It pauses when you open this guide. Closing the window clears your session.</p></details><div class="notefooter"><small>Dorian · Desktop edition · 1.0</small></div>
+</dialog>
+<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/bmp" hidden>
+<script>
+/*SOLVER*/
+</script>
+<script>
+const initialArt='@portrait@';
+/*APP*/
+</script>
+</body>
+</html>
