@@ -74,3 +74,66 @@ for (const N of [8,32,256,512]){
   }
   console.log('The position densities at 23:59 and 00:01 agree.');
 }
+
+const {CurrentField,streams}=require("../src/current.js");
+const {pairTimes}=require("../src/views.js");
+// A known wave with a uniform phase gradient in x. Use the exact response of
+// the centred difference operator, including the two pixels next to each wall.
+{
+  const N=64, w=new Well(N), f=new CurrentField(N,1,0);
+  const a=new Float64Array((N-1)**2),phi=a.slice();
+  for(let y=1,k=0;y<N;y++)for(let x=1;x<N;x++,k++){
+    a[k]=Math.sin(Math.PI*x/N)*Math.sin(Math.PI*y/N);
+    phi[k]=2*Math.PI*x/N;
+  }
+  const factor=N**3*Math.cos(Math.PI/N)*Math.sin(2*Math.PI/N);
+  for(const angle of [0,1.7]){
+    w.prepare(a,phi.map(t=>t+angle));
+    f.update(w);
+    for(let k=0;k<N*N;k++){
+      approx(f.u[k],factor*w.density(k));
+      approx(f.v[k],0);
+    }
+  }
+  console.log("Current agrees with the phase gradient and is invariant under a global phase shift.");
+}
+// Test the exact viewing times, then follow the same numerical and graphical
+// path as the browser, including spatial averaging and streamline integration.
+{
+  assert.deepEqual(pairTimes(0),[86340,60]);
+  assert.deepEqual(pairTimes(30),[86370,90]);
+  assert.deepEqual(pairTimes(60),[86400,120]);
+  const N=512,w=new Well(N),f=new CurrentField(N);
+  const a=Float64Array.from({length:(N-1)**2},(_,k)=>.4+.3*Math.sin(k*.089)+((17*k)%119)/175);
+  w.prepare(a);
+  for(const t of [0,.5,1]){
+    w.evolve(t);
+    assert.ok(f.update(w).rms<1e-8);
+    assert.equal(streams(f).length,0);
+  }
+  const [before,after]=pairTimes(0);
+  w.evolve(before/86400);
+  const left=streams(f.update(w)),u=f.u.slice(),v=f.v.slice();
+  const rho=w.x.map((_,k)=>w.density(k));
+  w.evolve(after/86400);
+  const right=streams(f.update(w));
+  let power=0,err=0;
+  for(let k=0;k<u.length;k++){
+    err+=(u[k]+f.u[k])**2+(v[k]+f.v[k])**2;
+    power+=u[k]**2+v[k]**2;
+  }
+  for(let k=0;k<N*N;k++)approx(w.density(k),rho[k],1e-13);
+  assert.ok(power>0 && Math.sqrt(err/power)<1e-8);
+  assert.ok(left.length>100);
+  assert.equal(left.length,right.length);
+  left.forEach(({k,xy},i)=>{
+    const b=right[i];
+    assert.equal(k,b.k);
+    assert.equal(xy.length,b.xy.length);
+    for(let j=0;j<xy.length;j+=2){
+      approx(xy[j],b.xy[xy.length-2-j],.01);
+      approx(xy[j+1],b.xy[xy.length-1-j],.01);
+    }
+  });
+  console.log("No current at midnight or noon. At the opening of Duality,",left.length,"streamlines reverse. Relative current error",Math.sqrt(err/power));
+}

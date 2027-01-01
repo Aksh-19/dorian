@@ -28,15 +28,20 @@
 </defs>
 </svg>
 <header>
+  <nav aria-label="Viewing mode" class="modes">
+    <button data-view="classic" aria-pressed="true" title="Original portrait (1)">Classic</button>
+    <button data-view="duality" aria-pressed="false" title="Either side of midnight (2)">Duality</button>
+    <button data-view="invisible" aria-pressed="false" title="Probability current (3)">The Invisible</button>
+  </nav>
   <nav aria-label="Gallery">
-    <div class="hasMenu"><button id="portraitBtn" aria-expanded="false" aria-controls="portraits"><svg><use href="#i-picture"/></svg>Portrait<svg class="chev"><use href="#i-chevron"/></svg></button>
+    <div class="hasMenu"><button id="portraitBtn" aria-label="Portrait" title="Portrait" aria-expanded="false" aria-controls="portraits"><svg><use href="#i-picture"/></svg><span>Portrait</span><svg class="chev"><use href="#i-chevron"/></svg></button>
       <div id="portraits" class="menu" hidden>
         <button id="choose">Use your own image</button>
         <button id="original" hidden>Return to Dorian</button>
         <button id="saveImage">Save current image</button>
       </div>
     </div>
-    <button id="info"><svg><use href="#i-book"/></svg>About</button>
+    <button id="info" aria-label="About" title="About"><svg><use href="#i-book"/></svg><span>About</span></button>
     <span class="vert"></span>
     <button class="icon" id="expand" aria-label="Full-screen portrait" title="Full-screen portrait (F)"><svg><use href="#i-expand"/></svg></button>
   </nav>
@@ -73,6 +78,7 @@
       <button id="reset" class="icon" aria-label="Reset to midnight" title="Reset to midnight (R)"><svg><use href="#i-reset"/></svg></button>
     </div>
     <div class="speedLine">
+      <button id="fine" aria-pressed="false" hidden>First minute</button>
       <div class="hasMenu">
         <button id="speedBtn" aria-expanded="false" aria-controls="speeds"><svg><use href="#i-watch"/></svg><span>1 min per day</span><svg class="chev"><use href="#i-chevron"/></svg></button>
         <div id="speeds" class="menu" hidden>
@@ -85,21 +91,69 @@
     </div>
   </section>
   <figure>
-    <div id="frame"><div id="inset">
+    <div id="frame" class="frame"><div id="inset" class="inset">
       <canvas id="plate" width="511" height="511" role="img" aria-label="The portrait evolves inside an infinite square well"></canvas>
-      <div id="glass"></div>
+      <canvas id="spark" class="spark" aria-hidden="true" width="511" height="511" hidden></canvas>
+      <div id="glass" class="glass"></div>
     </div></div>
-    <figcaption id="phase">Midnight</figcaption>
+    <figcaption><span id="phase">Midnight</span></figcaption>
+    <button class="switch move" aria-pressed="true" hidden>Animate flow</button>
   </figure>
 </main>
+<section id="pair" aria-label="Duality" hidden>
+  <h2>Either Side of Midnight</h2>
+  <div class="twins">
+    <figure>
+      <div class="frame"><div class="inset">
+        <canvas id="before" width="511" height="511" role="img" aria-label="Left portrait, starting one minute before midnight"></canvas>
+        <canvas id="beforeSpark" class="spark" width="511" height="511" aria-hidden="true"></canvas>
+        <div class="glass"></div>
+      </div></div>
+      <figcaption><time id="beforeStamp">23:59:00</time></figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><div class="inset">
+        <canvas id="after" width="511" height="511" role="img" aria-label="Right portrait, starting one minute after midnight"></canvas>
+        <canvas id="afterSpark" class="spark" width="511" height="511" aria-hidden="true"></canvas>
+        <div class="glass"></div>
+      </div></div>
+      <figcaption><time id="afterStamp">00:01:00</time></figcaption>
+    </figure>
+  </div>
+  <div class="duetControls">
+    <div class="twinTransport">
+      <button id="duetPlay" class="gold" title="Play both clocks (Space)"><svg><use href="#i-play"/></svg><span>Play</span></button>
+      <div class="scale duetScale">
+        <div class="rule"></div><div id="pairTicks"></div><div id="pairNeedle"></div>
+        <input id="elapsed" aria-label="Elapsed time for both portraits" type="range" min="0" max="60" value="0" step=".05">
+        <div class="ends"><span>0 s</span><span>+30 s</span><span>+60 s</span></div>
+      </div>
+      <button class="icon" id="duetReset" title="Reset both clocks (R)" aria-label="Reset both clocks"><svg><use href="#i-reset"/></svg></button>
+    </div>
+    <div class="options">
+      <button class="switch" aria-pressed="true" id="silver">Silver currents</button>
+      <button class="switch move" aria-pressed="true">Animate flow</button>
+    </div>
+    <p id="pairNote" aria-live="polite">Identical portraits. Opposite currents.</p>
+  </div>
+</section>
 <button id="exit" class="icon" aria-label="Exit gallery" title="Exit gallery (Esc)"><svg><use href="#i-x"/></svg></button>
 <div id="notice" role="status" hidden></div>
 <dialog id="notes" aria-labelledby="aboutTitle">
   <button class="icon close" aria-label="Close"><svg><use href="#i-x"/></svg></button>
   <div class="eyebrow">Dorian</div><h2 id="aboutTitle">A portrait kept by time</h2>
   <p>The face fades into silver as the day passes. At noon it returns upside down. At midnight every wave falls back into step.</p>
-  <p>Choose a time to visit it.</p>
+  <p>Choose a time to open the undisturbed portrait.</p>
   <div id="studies"></div>
+  <h3>Three ways to look</h3>
+  <p><b>Classic</b> follows a day. <b>Duality</b> starts two unmeasured portraits one minute either side of midnight. Switch off <b>Silver currents</b> to check that they match. Reveal the flow, then press Play to advance both by sixty seconds. Your single portrait stays where you left it.</p>
+  <p><b>The Invisible</b> adds the current to your single portrait. <b>First minute</b> lets you linger on the first sixty seconds. Choose <b>Full day</b> to return to the 24-hour dial.</p>
+  <details><summary>Reading the silver lines</summary>
+    <p>The same brightness can hide different phases. At 23:59 and 00:01, the wavefunctions are complex conjugates. The starting portrait has zero phase, so these times have equal position probabilities and opposite currents.</p>
+    <div class="equation">j = (ℏ/m) Im(ψ* ∇ψ)</div>
+    <p>Silver lines follow the instantaneous probability current, averaged locally to reveal its shape. Glints move along the lines to show direction, even with time paused. Their speed is illustrative. Individual particle paths cannot be inferred from this display.</p>
+    <p>For the original unmeasured state, current vanishes at midnight and noon. The lines disappear at those instants. Press <b>M</b> to freeze the glints.</p>
+  </details>
   <h3>What you see</h3>
   <p>The portrait supplies the starting amplitude of one simulated particle confined to a square. Light areas show where you’re more likely to find it. You can watch without disturbing it.</p>
   <p><b>Observe</b> measures an approximate position. The portrait gathers around the result, and the altered state now repeats on its own 24-hour cycle. <b>Undo</b> restores the undisturbed experiment.</p>
@@ -112,11 +166,15 @@
   <p>A measurement samples position with Gaussian uncertainty, 8% of the frame width per axis. The localized state is normalized and evolved in the same well. Scrubbing to an earlier hour explores the periodic continuation of that new state. Undo recalls the original simulation.</p>
   </details>
   <details><summary>Using your own portrait</summary><p>Choose <b>Portrait</b> and pick a photo. The experiment crops it to a square and converts it to monochrome in this browser. A bright subject against a dark background gives the most distinct reflections. Your photo stays on this device.</p></details>
-  <details><summary>Using Dorian as a desktop clock</summary><p>Press <b>C</b> to follow your local time, then <b>F</b> to show only the portrait. Press <b>Esc</b> to bring back the controls. <b>R</b> returns to the undisturbed portrait at midnight.</p><p>The clock follows your computer while this file is open. It pauses when you open this guide. Closing the window clears your session.</p></details><div class="notefooter"><small>Dorian · Desktop edition · 1.0</small></div>
+  <details><summary>Using Dorian as a desktop clock</summary><p>Press <b>C</b> to follow your local time, then <b>F</b> to show only the portrait. Press <b>Esc</b> to bring back the controls. <b>R</b> returns to the undisturbed portrait at midnight.</p><p>The clock follows your computer while this file is open. It pauses when you open this guide. Closing the window clears your session.</p></details><div class="notefooter"><small>Dorian · Desktop edition · 2.0</small></div>
 </dialog>
 <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/bmp" hidden>
 <script>
 /*SOLVER*/
+
+/*CURRENT*/
+
+/*VIEWS*/
 </script>
 <script>
 const initialArt='@portrait@';
