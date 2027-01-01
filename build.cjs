@@ -11,10 +11,13 @@ const html = read('page.html')
   .replace('/*SOLVER*/', () => read('well.js'))
   .replace('/*CURRENT*/', () => read('current.js'))
   .replace('/*VIEWS*/', () => read('views.js'))
+  .replace('/*NIGHTS*/', () => read('nights.js'))
+  .replace('/*GALLERY*/', () => read('chapters.js'))
+  .replace('/*MAT*/', () => read('mat.js'))
   .replace('/*APP*/', () => read('clock.js'))
   .replace(/@(wall|portrait|frame)@/g, (_, name) => embed(name));
 
-if (/\/\*(CSS|SOLVER|CURRENT|VIEWS|APP)\*\/|@(wall|portrait|frame)@/.test(html) ||
+if (/\/\*(CSS|SOLVER|CURRENT|VIEWS|NIGHTS|MAT|GALLERY|APP)\*\/|@(wall|portrait|frame)@/.test(html) ||
     (html.match(/data:image\/webp;base64,/g) || []).length !== 3) {
   throw Error('Check the template and embedded artwork before rebuilding.');
 }

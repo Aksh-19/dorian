@@ -95,6 +95,7 @@ function renderPair(){
 }
 function render(){
   if(!ready)return;
+  if(isMortality()){renderMortality();return}
   if(dual()){renderPair();scheduleLight();return}
   portrait.paint(well,seconds-offset,silverView(),shine);
   const timeString=stamp(seconds);
@@ -144,6 +145,7 @@ function changeView(v){
   view=v;document.body.dataset.mode=view;
   all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
   $('main').hidden=dual();$('#pair').hidden=!dual();
+  showMortalityControls();
   $('#saveImage').textContent=dual()?'Save both portraits':'Save current image';
   $('main .move').hidden=view!=='invisible';
   if(view==='classic')fine=false;
@@ -163,6 +165,7 @@ function loadImage(img,own){
   const next=prepare(img,N);
   pause();elapsed=0;seconds=view==='invisible'&&fine?2:0;if(!duration)duration=60;
   base=next; undo(); ready=true; sourceImage=img;
+  aged=null;night=0;originalView=false;
   $('#original').hidden=!own;
   $('#studies').replaceChildren();
   stateUI();render();
@@ -205,6 +208,7 @@ function tick(now){
 }
 function start(){
   if(!ready)return;
+  if(isMortality()){playNights();return}
   cancelAnimationFrame(dragFrame); cancelAnimationFrame(ticker);cancelAnimationFrame(lightFrame);
   const now=performance.now();
   playing=true;
@@ -219,11 +223,13 @@ function start(){
   last=now;stateUI();render();ticker=requestAnimationFrame(tick);
 }
 function pause(){
+  stopNights();
   playing=false;cancelAnimationFrame(ticker);cancelAnimationFrame(dragFrame);stateUI();scheduleLight();
 }
 function toggle(){playing?pause():start()}
 function reset(){
   pause();$('#notice').hidden=true;
+  if(isMortality()){setNight(0);return}
   if(dual())elapsed=0;
   else {if(!duration)duration=60;undo();seconds=0}
   stateUI();render();
@@ -273,7 +279,7 @@ function studies(){
     w.evolve(hour/24);expose(w,b.data);con.putImageData(b,0,0);
     const btn=document.createElement('button');btn.append(c,pad(hour)+':00');
     btn.onclick=()=>{$('#notes').close();undo();
-      if(dual())changeView('classic');
+      if(dual()||isMortality())changeView('classic');
       fine=false;syncDial();seek(hour*3600)};
     $('#studies').append(btn);
   }
@@ -349,13 +355,13 @@ $('#saveImage').onclick=()=>{
       draw.fillText(stamp(times[i]%day),x+side/2,side+35);
     });
   }else portrait.composite(draw,0,0);
-  const id=dual()?elapsed.toFixed(2)+'s':stamp(seconds).replaceAll(':','-');
+  const id=isMortality()?(originalView?'original':night+'-nights'):dual()?elapsed.toFixed(2)+'s':stamp(seconds).replaceAll(':','-');
   out.toBlob(b=>download(b,'Dorian-'+view+'-'+id+'.png'),'image/png');
 };
 $('#info').onclick=()=>{
   pause();studies();$('#notes').showModal();$('#notes').scrollTop=0;
 };
-$('.close').onclick=()=>$('#notes').close();
+all('dialog .close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('#notes').onclick=e=>{
   if(e.target!==$('#notes'))return;
   const r=e.target.getBoundingClientRect();
@@ -369,6 +375,7 @@ function wake(){
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>document.body.classList.add('quiet'),2400);
 }
 function exitGallery(){
+  leaveFrame();
   document.body.classList.remove('gallery','quiet');clearTimeout(hideTimer);
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
 }
@@ -382,24 +389,27 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 document.addEventListener('pointermove',wake);
 document.addEventListener('pointerdown',wake);
 document.addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||$('#notes').open)return;
+  if(e.metaKey||e.ctrlKey||e.altKey||$('dialog[open]')||e.target.matches('select'))return;
+  if(mounted&&e.key!=='Escape'&&e.key.toLowerCase()!=='f')return;
   if(e.key==='Escape'){closeMenus();exitGallery();return}
-  if(e.code==='Space'&&(!e.target.closest('button:not(#play):not(#duetPlay)')||document.body.classList.contains('gallery'))){e.preventDefault();if(!e.repeat)toggle()}
+  if(e.code==='Space'&&(!e.target.closest('button:not(#play):not(#duetPlay):not(#agePlay)')||document.body.classList.contains('gallery'))){e.preventDefault();if(!e.repeat)toggle()}
   if(e.repeat)return;
-  if(['1','2','3'].includes(e.key))changeView(['classic','duality','invisible'][Number(e.key)-1]);
+  if(/^[1-4]$/.test(e.key))changeView(all('[data-view]')[Number(e.key)-1].dataset.view);
   if(e.key.toLowerCase()==='m'&&silverView())toggleMotion();
   if(e.key.toLowerCase()==='f')gallery();
   if(!e.repeat&&e.key.toLowerCase()==='c'){
-    closeMenus();pause();if(dual())changeView('classic');fine=false;syncDial();duration=0;start();
+    closeMenus();pause();if(dual()||isMortality())changeView('classic');fine=false;syncDial();duration=0;start();
   }
   if(e.key.toLowerCase()==='r')reset();
 });
-(async()=>{
+async function initialisePortrait(){
   playBtn.disabled=observeBtn.disabled=true;
   try{
     const original=await readImage(initialArt);
     loadImage(original,false);
     $('#original').onclick=()=>loadImage(original,false);
     playBtn.disabled=observeBtn.disabled=false;
+    const mode=new URLSearchParams(location.hash.slice(1)).get('frame');
+    if(frameModes.includes(mode))mountFrame(mode,false);
   }catch(e){toast('The portrait could not load. Please reopen Dorian.',30000);console.error(e)}
-})();
+}

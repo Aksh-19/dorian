@@ -11,9 +11,9 @@ Download the repository and open **index.html** in a browser. The file includes 
 - **Play** compresses a day into one minute by default. The short tours slow down around the revivals.
 - **Local clock** follows the time on your device. Press **C** followed by **F** to turn your screen into a portrait clock.
 - **Portrait** lets you try a different image or export a PNG. Your image stays in the browser for the current session.
-- **R** restores the undisturbed state at midnight. **Esc** exits the full-screen view.
+- **R** resets the active view. **Esc** exits the full-screen view.
 
-## Either side of midnight
+## Four ways to look
 
 Open **Duality** and turn off **Silver currents**. One clock reads 23:59 and the other reads 00:01. Compare the faces. At every point they have the same brightness.
 
@@ -28,8 +28,19 @@ Turn the currents back on. Follow the glints around the jaw and hair. They trave
 | Classic | **1** | A complete day with an optional position measurement |
 | Duality | **2** | Two undisturbed clocks sharing a 60-second dial. Playback takes 15 seconds |
 | The Invisible | **3** | The current at a chosen instant. The first-minute dial stretches 60 simulated seconds over 20 seconds |
+| Mortality | **4** | Compare 32 successive midnight revivals as phase coherence decays |
 
-**M** freezes or resumes the glints. **R** resets the current view. **Classic** and **The Invisible** share a clock and measurement. When you open **The Invisible** for the first time at undisturbed midnight, it steps ahead two seconds to show the current. **Duality** keeps a separate clock and always uses the undisturbed state. Loading a new picture resets all three views.
+**M** freezes or resumes the glints. **R** resets the current view. **Classic** and **The Invisible** share a clock and measurement. When you open **The Invisible** for the first time at undisturbed midnight, it steps ahead two seconds to show the current. **Duality** keeps a separate clock and always uses the undisturbed state. Loading a new picture resets the clocks.
+
+## Thirty-two nights
+
+![Mortality at zero, four, eight, sixteen and thirty-two nights](docs/midnights.jpg)
+
+**Mortality.** Leave the half-life at four nights. Press **Play nights** or select night 8. A quarter of the original coherence remains. Toggle **Show original** to compare the same face at the same time of day. Watch the shadows fill in as the highlights lose contrast.
+
+### The Frame
+
+Choose **Portrait → Frame settings** for a hands-free display. Choose local time, a one-minute day, moving silver currents or a loop through 32 nights. Press **Esc** to return. For a physical front mat, use **Size a physical frame mat** in the same menu. The [frame guide](docs/frame.md) covers the adjustable SVG, paper fit check and startup modes.
 
 ## An experiment in three clicks
 
@@ -46,7 +57,7 @@ $$
 
 Here $L$ is the side of the square and $T$ is the revival period. At $t=T$, all modes regain their initial phases. At $T/2$, the portrait appears rotated by 180°. The silver tones show wave amplitude magnitude with soft highlight compression. Squaring the magnitude gives the probability density.
 
-**Observe** samples a position with Gaussian uncertainty of 8% of the frame width per axis. The solver localizes and normalizes the wavefunction, then evolves that new state. **Undo** recalls the original state kept in memory. Watching the simulation alone leaves it undisturbed.
+In Classic and The Invisible, **Observe** samples a position with Gaussian uncertainty of 8% of the frame width per axis. The solver localizes and normalizes the wavefunction, then evolves that new state. **Undo** recalls the original state. Watching the simulation alone leaves it undisturbed.
 
 ### Reading the current
 
@@ -57,6 +68,16 @@ $$
 $$
 
 The solver estimates the spatial derivatives with centred differences. For display, it averages the resulting vectors in 4 × 4 blocks, then applies a Gaussian filter with a width of 4.4 blocks (one standard deviation). The silver lines trace this smoother field in both directions from fixed seeds at one instant. Moving glints indicate direction. Their speed is illustrative and the lines do not track individual particles. **Animate flow** lets you freeze the glints while you study the field. The glints start paused if your device requests reduced motion.
+
+### Loss of coherence
+
+**Mortality** applies pure dephasing in the product sine basis. The model distinguishes individual modes even when their energies coincide. Mode populations stay fixed. Each off-diagonal matrix element retains a factor $q=2^{-n/h}$ after $n$ nights at half-life $h$. At an integer number of revivals the spatial density is
+
+$$
+P_n(x,y)=q|\psi_0(x,y)|^2+(1-q)\sum_{u,v}|c_{uv}|^2|\phi_{uv}(x,y)|^2 .
+$$
+
+The solver evaluates the second term once using squared sine functions. It combines normalized densities before applying the same exposure curve as Classic. The displayed percentage is the multiplier on the interference terms. The half-lives are illustrative. Moving back on the dial selects an earlier calculation.
 
 ## Development
 
@@ -73,10 +94,14 @@ node build.cjs --check
 | `src/well.js` | Square-well solver and orthonormal discrete sine transforms |
 | `src/current.js` | Probability current, smoothing, streamline integration and silver rendering |
 | `src/views.js` | Paired clock times and portrait layers |
+| `src/nights.js` | Mode dephasing and midnight probability densities |
+| `src/chapters.js` | Night controls and full-screen display |
+| `src/mat.js` | Adjustable physical front mat and SVG exporter |
+| `checks/nights.cjs` | Direct density checks, probability conservation and mat geometry |
 | `src/clock.js` | Time controls, display mapping, photo import and measurement |
 | `src/page.html`, `src/gallery.css` | Interface template and styles |
 | `art/` | Generated portrait, carved frame and wallpaper |
 | `checks/verify.cjs` | Numerical checks against direct mode sums, probability conservation, reflection symmetries, revivals, phase gradients and reversal of the current |
 | `index.html` | Standalone browser build produced by `build.cjs` |
 
-Both image strips come from the simulation. The 24-hour time scale is an artistic choice.
+All portrait sequences come from the simulation. The 24-hour time scale is an artistic choice.

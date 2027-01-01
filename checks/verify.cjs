@@ -137,3 +137,5 @@ const {pairTimes}=require("../src/views.js");
   });
   console.log("No current at midnight or noon. At the opening of Duality,",left.length,"streamlines reverse. Relative current error",Math.sqrt(err/power));
 }
+
+require('./nights.cjs');
